@@ -1,0 +1,28 @@
+services:
+  lexiflow-db:
+    image: pgvector/pgvector:pg16 # Updated to latest pgvector image
+    container_name: lexiflow-db
+    restart: always
+    ports:
+      # Use a different host port to avoid conflicts with your existing PostgreSQL
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password # Consider using a safer password, or set via env_file
+      POSTGRES_DB: lexiflow_db
+    volumes:
+      - lexiflow_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lexiflow_admin -d lexiflow_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - lexiflow-network
+
+volumes:
+  lexiflow_postgres_data:
+
+networks:
+  lexiflow-network:
+    driver: bridge
